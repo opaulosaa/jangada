@@ -34,4 +34,16 @@ func handleConnection(conn net.Conn){
 	}
 
 	fmt.Printf("%q\n", buf[:n])
+	
+	body := "olá, da jangada\n"
+
+	response := fmt.Sprintf(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s",
+		len(body), body,
+    )
+
+	if _, err := conn.Write([]byte(response)); err != nil {
+    log.Printf("write to %s: %v", conn.RemoteAddr(), err)
+}
+
 }
