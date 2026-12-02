@@ -20,13 +20,16 @@ Status
 
 Currently the server:
 
-listens on TCP port 8080
-accepts connections and handles each one in its own goroutine
-reads the raw request bytes and prints them
+Currently the server:
+
+- listens on TCP port `8080`
+- accepts connections and handles each one in its own goroutine
+- reads the raw request bytes and prints them
+- replies with a hand-built HTTP/1.1 response (`200 OK` with `Content-Length`)
 Roadmap
 [x] Raw TCP listener, one goroutine per connection
 [x] Read and inspect raw HTTP requests
-[ ] Write a hand-built HTTP response
+[x] Write a hand-built HTTP response
 [ ] Parse the request line and headers
 [ ] Read request bodies using Content-Length
 [ ] Simple router (/, /echo/{text}, /files/{name})
