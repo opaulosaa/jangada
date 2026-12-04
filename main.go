@@ -1,49 +1,49 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"log"
 	"net"
 )
 
-func main () {
+func main() {
 	ln, err := net.Listen("tcp", ":8080")
-if err != nil {
-	log.Fatal(err)
-}
-for {
-	conn, err := ln.Accept()
 	if err != nil {
-		log.Println("accept: %v:", err)
-		continue
+		log.Fatal(err)
 	}
-	go handleConnection(conn)
+	for {
+		conn, err := ln.Accept()
+		if err != nil {
+			log.Println("accept: %v:", err)
+			continue
+		}
+		go handleConnection(conn)
+	}
+
 }
 
-
-}
-
-func handleConnection(conn net.Conn){
+func handleConnection(conn net.Conn) {
 	defer conn.Close()
-	buf := make([]byte, 1024)
-	n, err := conn.Read(buf)
+	reader := bufio.NewReader(conn)
+	req, err := parseRequest(reader)
 
-	if err != nil{
-		log.Println("read from %s: %v", conn.RemoteAddr(), err)
+	if err != nil {
+		log.Println("parse from %s: %v", conn.RemoteAddr(), err)
 		return
 	}
 
-	fmt.Printf("%q\n", buf[:n])
-	
-	body := "olá, da jangada\n"
+	fmt.Printf("%q\n", req)
+
+	body := fmt.Sprintf("you requested %s\n", req.Path)
 
 	response := fmt.Sprintf(
-        "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s",
+		"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s",
 		len(body), body,
-    )
+	)
 
 	if _, err := conn.Write([]byte(response)); err != nil {
-    log.Printf("write to %s: %v", conn.RemoteAddr(), err)
-}
+		log.Printf("write to %s: %v", conn.RemoteAddr(), err)
+	}
 
 }
